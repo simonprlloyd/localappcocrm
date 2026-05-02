@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LocalAppCo CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a0c10;--surface:#111318;--card:#16191f;--card2:#1c2028;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);
+  --gold:#f5c842;--gold2:#e8b430;--gold-dim:rgba(245,200,66,0.1);
+  --green:#22c55e;--green-dim:rgba(34,197,94,0.1);
+  --blue:#3b82f6;--blue-dim:rgba(59,130,246,0.1);
+  --orange:#f97316;--orange-dim:rgba(249,115,22,0.1);
+  --red:#ef4444;--red-dim:rgba(239,68,68,0.1);
+  --purple:#a855f7;--purple-dim:rgba(168,85,247,0.1);
+  --text:#f0f2f5;--text2:#8892a0;--text3:#4a5568;
+  --fd:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+}
+html,body{height:100%;font-family:var(--fb);background:var(--bg);color:var(--text);overflow-x:hidden;}
+
+/* LAYOUT */
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh;}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;}
+.main{padding:28px;overflow-y:auto;}
+
+/* SIDEBAR */
+.sb-logo{padding:22px 20px 18px;border-bottom:1px solid var(--border);}
+.sb-brand{font-family:var(--fd);font-size:18px;font-weight:800;color:var(--gold);letter-spacing:-.3px;}
+.sb-tag{font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;}
+.sb-stats{padding:16px 20px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.sb-stat{background:var(--card);padding:10px 12px;border-radius:8px;}
+.sb-stat-n{font-family:var(--fd);font-size:22px;font-weight:800;color:var(--gold);line-height:1;}
+.sb-stat-l{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+.sb-nav{padding:14px 12px;flex:1;overflow-y:auto;}
+.sb-nav-title{font-size:9px;font-weight:700;letter-spacing:2px;color:var(--text3);text-transform:uppercase;padding:0 8px;margin-bottom:8px;}
+.stage-btn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:8px;border:none;background:transparent;cursor:pointer;transition:all .2s;margin-bottom:2px;}
+.stage-btn:hover{background:var(--card);}
+.stage-btn.active{background:var(--gold-dim);border:1px solid rgba(245,200,66,0.15);}
+.stage-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.stage-label{font-size:13px;font-weight:500;color:var(--text2);flex:1;text-align:left;}
+.stage-btn.active .stage-label{color:var(--gold);}
+.stage-count{font-size:11px;font-weight:700;color:var(--text3);background:var(--card2);padding:2px 7px;border-radius:20px;}
+.stage-btn.active .stage-count{background:var(--gold-dim);color:var(--gold);}
+.sb-add{padding:14px 12px;border-top:1px solid var(--border);}
+.add-btn{width:100%;padding:12px;background:var(--gold);border:none;border-radius:8px;font-family:var(--fd);font-size:13px;font-weight:700;color:var(--bg);cursor:pointer;transition:all .2s;letter-spacing:.5px;}
+.add-btn:hover{background:var(--gold2);transform:translateY(-1px);}
+
+/* MAIN HEADER */
+.main-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+.main-title{font-family:var(--fd);font-size:24px;font-weight:800;color:var(--text);}
+.main-sub{font-size:13px;color:var(--text3);margin-top:2px;}
+.search-bar{display:flex;gap:8px;align-items:center;}
+.search-input{background:var(--card);border:1px solid var(--border);color:var(--text);padding:9px 14px;border-radius:8px;font-size:13px;font-family:var(--fb);outline:none;width:220px;transition:border .2s;}
+.search-input:focus{border-color:rgba(245,200,66,0.3);}
+.search-input::placeholder{color:var(--text3);}
+
+/* PIPELINE STRIP */
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:24px;}
+.pipe-col{background:var(--card);border-radius:10px;padding:14px 14px 10px;border:1px solid var(--border);cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.pipe-col::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.pipe-col.new::before{background:var(--blue);}
+.pipe-col.contacted::before{background:var(--gold);}
+.pipe-col.interested::before{background:var(--purple);}
+.pipe-col.followup::before{background:var(--orange);}
+.pipe-col.closed::before{background:var(--green);}
+.pipe-col:hover{border-color:var(--border2);transform:translateY(-2px);}
+.pipe-col.active-filter{border-color:rgba(245,200,66,0.3);background:var(--card2);}
+.pipe-n{font-family:var(--fd);font-size:26px;font-weight:800;line-height:1;}
+.pipe-col.new .pipe-n{color:var(--blue);}
+.pipe-col.contacted .pipe-n{color:var(--gold);}
+.pipe-col.interested .pipe-n{color:var(--purple);}
+.pipe-col.followup .pipe-n{color:var(--orange);}
+.pipe-col.closed .pipe-n{color:var(--green);}
+.pipe-label{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-top:4px;}
+
+/* LEADS LIST */
+.leads-grid{display:flex;flex-direction:column;gap:8px;}
+.lead-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:auto 1fr auto auto;gap:14px;align-items:center;transition:all .25s;cursor:pointer;position:relative;overflow:hidden;}
+.lead-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;}
+.lead-card.new::before{background:var(--blue);}
+.lead-card.contacted::before{background:var(--gold);}
+.lead-card.interested::before{background:var(--purple);}
+.lead-card.followup::before{background:var(--orange);}
+.lead-card.closed::before{background:var(--green);}
+.lead-card:hover{border-color:var(--border2);background:var(--card2);transform:translateX(3px);}
+.lead-avatar{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:16px;font-weight:800;flex-shrink:0;}
+.lead-card.new .lead-avatar{background:var(--blue-dim);color:var(--blue);}
+.lead-card.contacted .lead-avatar{background:var(--gold-dim);color:var(--gold);}
+.lead-card.interested .lead-avatar{background:var(--purple-dim);color:var(--purple);}
+.lead-card.followup .lead-avatar{background:var(--orange-dim);color:var(--orange);}
+.lead-card.closed .lead-avatar{background:var(--green-dim);color:var(--green);}
+.lead-name{font-family:var(--fd);font-size:15px;font-weight:700;color:var(--text);margin-bottom:2px;}
+.lead-co{font-size:12px;color:var(--text3);}
+.lead-phone{font-size:12px;color:var(--text2);margin-top:2px;}
+.lead-stage{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;flex-shrink:0;}
+.lead-stage.new{background:var(--blue-dim);color:var(--blue);}
+.lead-stage.contacted{background:var(--gold-dim);color:var(--gold);}
+.lead-stage.interested{background:var(--purple-dim);color:var(--purple);}
+.lead-stage.followup{background:var(--orange-dim);color:var(--orange);}
+.lead-stage.closed{background:var(--green-dim);color:var(--green);}
+.lead-actions{display:flex;gap:6px;flex-shrink:0;}
+.la-btn{padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.la-btn:hover{background:var(--card2);color:var(--text);border-color:var(--border2);}
+.la-btn.call{border-color:rgba(34,197,94,0.3);color:var(--green);}
+.la-btn.call:hover{background:var(--green-dim);}
+.la-btn.script{border-color:rgba(245,200,66,0.3);color:var(--gold);}
+.la-btn.script:hover{background:var(--gold-dim);}
+.lead-time{font-size:10px;color:var(--text3);flex-shrink:0;text-align:right;}
+.lead-followup-tag{font-size:10px;font-weight:600;margin-top:3px;padding:2px 6px;border-radius:4px;display:inline-block;}
+.urgent{background:rgba(239,68,68,0.15);color:var(--red);}
+.today{background:rgba(249,115,22,0.15);color:var(--orange);}
+.upcoming{background:rgba(59,130,246,0.15);color:var(--blue);}
+.done-tag{background:var(--green-dim);color:var(--green);}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:60px 20px;}
+.empty-icon{font-size:48px;margin-bottom:14px;}
+.empty-t{font-family:var(--fd);font-size:20px;font-weight:700;color:var(--text2);margin-bottom:8px;}
+.empty-s{font-size:13px;color:var(--text3);}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:999;display:none;align-items:center;justify-content:center;padding:20px;}
+.overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:16px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;animation:modalIn .25s ease;}
+@keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+.modal-header{padding:22px 24px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-family:var(--fd);font-size:18px;font-weight:800;color:var(--text);}
+.modal-close{background:var(--card);border:1px solid var(--border);color:var(--text2);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.modal-close:hover{background:var(--card2);color:var(--text);}
+.modal-body{padding:22px 24px;}
+.flbl{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase;display:block;margin-bottom:6px;}
+.fin{width:100%;padding:11px 14px;background:var(--card);border:1px solid var(--border);color:var(--text);font-family:var(--fb);font-size:14px;border-radius:8px;outline:none;transition:border .2s;margin-bottom:14px;}
+.fin:focus{border-color:rgba(245,200,66,0.4);}
+.fin::placeholder{color:var(--text3);}
+.fsel{width:100%;padding:11px 14px;background:var(--card);border:1px solid var(--border);color:var(--text);font-family:var(--fb);font-size:14px;border-radius:8px;outline:none;margin-bottom:14px;}
+textarea.fin{resize:vertical;min-height:80px;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.fgrid .fin{margin-bottom:0;}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+.btn-cancel{padding:10px 20px;background:var(--card);border:1px solid var(--border);color:var(--text2);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--fb);transition:all .2s;}
+.btn-cancel:hover{background:var(--card2);}
+.btn-save{padding:10px 24px;background:var(--gold);border:none;color:var(--bg);border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--fd);transition:all .2s;letter-spacing:.3px;}
+.btn-save:hover{background:var(--gold2);}
+
+/* SCRIPT MODAL */
+.script-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px;}
+.script-step{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+.script-text{font-size:14px;color:var(--text2);line-height:1.75;}
+.script-text strong{color:var(--text);font-weight:600;}
+.script-text em{color:var(--gold);font-style:normal;}
+.copy-btn{width:100%;padding:10px;background:var(--gold-dim);border:1px solid rgba(245,200,66,0.2);color:var(--gold);border-radius:8px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:var(--fd);transition:all .2s;margin-top:6px;}
+.copy-btn:hover{background:var(--gold);color:var(--bg);}
+.text-preview{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:13px;color:var(--text2);line-height:1.7;white-space:pre-wrap;margin-bottom:10px;}
+.stage-select-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.stage-pill{padding:7px 14px;border-radius:20px;font-size:11px;font-weight:700;border:1px solid var(--border);cursor:pointer;transition:all .2s;background:transparent;color:var(--text3);font-family:var(--fb);}
+.stage-pill:hover{border-color:var(--border2);}
+.stage-pill.sel-new{background:var(--blue-dim);color:var(--blue);border-color:rgba(59,130,246,.3);}
+.stage-pill.sel-contacted{background:var(--gold-dim);color:var(--gold);border-color:rgba(245,200,66,.3);}
+.stage-pill.sel-interested{background:var(--purple-dim);color:var(--purple);border-color:rgba(168,85,247,.3);}
+.stage-pill.sel-followup{background:var(--orange-dim);color:var(--orange);border-color:rgba(249,115,22,.3);}
+.stage-pill.sel-closed{background:var(--green-dim);color:var(--green);border-color:rgba(34,197,94,.3);}
+.divider{height:1px;background:var(--border);margin:16px 0;}
+.call-now-bar{background:var(--green-dim);border:1px solid rgba(34,197,94,.2);border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.call-now-t{font-size:13px;font-weight:600;color:var(--green);}
+.call-now-n{font-family:var(--fd);font-size:16px;font-weight:800;color:var(--text);}
+.btn-call-now{padding:9px 18px;background:var(--green);border:none;color:#fff;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fd);letter-spacing:.5px;transition:all .2s;}
+.btn-call-now:hover{background:#16a34a;}
+.notes-area{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:13px;color:var(--text2);line-height:1.6;width:100%;min-height:70px;font-family:var(--fb);outline:none;resize:vertical;}
+.notes-area:focus{border-color:rgba(245,200,66,.3);}
+
+@media(max-width:768px){
+  .app{grid-template-columns:1fr;}
+  .sidebar{position:fixed;left:-260px;top:0;bottom:0;z-index:200;transition:left .3s;height:100vh;}
+  .sidebar.open{left:0;}
+  .main{padding:16px;}
+  .pipeline{grid-template-columns:repeat(3,1fr);}
+  .lead-card{grid-template-columns:auto 1fr;gap:10px;}
+  .lead-actions{display:none;}
+  .mob-menu-btn{display:flex !important;}
+}
+.mob-menu-btn{display:none;position:fixed;bottom:20px;right:20px;z-index:300;width:52px;height:52px;background:var(--gold);border:none;border-radius:50%;font-size:22px;cursor:pointer;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(245,200,66,.3);}
+
+/* ── CALENDAR ─────────────────────────────────── */
+#cal-view{display:none;}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+.cal-nav{display:flex;align-items:center;gap:12px;}
+.cal-month{font-family:var(--fd);font-size:22px;font-weight:800;color:var(--text);}
+.cal-nav-btn{width:36px;height:36px;background:var(--card);border:1px solid var(--border);color:var(--text2);border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.cal-nav-btn:hover{background:var(--card2);color:var(--text);}
+.cal-today-btn{padding:8px 16px;background:var(--gold-dim);border:1px solid rgba(245,200,66,0.2);color:var(--gold);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fd);transition:all .2s;}
+.cal-today-btn:hover{background:var(--gold);color:var(--bg);}
+.cal-add-btn{padding:8px 18px;background:var(--gold);border:none;color:var(--bg);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fd);transition:all .2s;}
+.cal-add-btn:hover{background:var(--gold2);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.cal-day-name{background:var(--surface);padding:10px 0;text-align:center;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);}
+.cal-day{background:var(--card);min-height:90px;padding:8px;cursor:pointer;transition:background .2s;position:relative;}
+.cal-day:hover{background:var(--card2);}
+.cal-day.other-month{background:var(--surface);opacity:.5;}
+.cal-day.today{background:rgba(245,200,66,0.06);border:1px solid rgba(245,200,66,0.2);}
+.cal-day-num{font-size:12px;font-weight:700;color:var(--text3);margin-bottom:5px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:6px;}
+.cal-day.today .cal-day-num{background:var(--gold);color:var(--bg);}
+.cal-event{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;margin-bottom:2px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .2s;}
+.cal-event:hover{opacity:.8;}
+.cal-event.call{background:rgba(34,197,94,0.2);color:var(--green);}
+.cal-event.meeting{background:rgba(59,130,246,0.2);color:var(--blue);}
+.cal-event.followup{background:rgba(245,200,66,0.2);color:var(--gold);}
+.cal-event.demo{background:rgba(168,85,247,0.2);color:var(--purple);}
+.cal-event.close{background:rgba(249,115,22,0.2);color:var(--orange);}
+.cal-more{font-size:9px;color:var(--text3);padding:1px 4px;cursor:pointer;}
+/* Upcoming list */
+.upcoming-list{margin-top:20px;}
+.upcoming-title{font-family:var(--fd);font-size:16px;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.upcoming-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:14px;margin-bottom:8px;cursor:pointer;transition:all .2s;}
+.upcoming-item:hover{background:var(--card2);border-color:var(--border2);transform:translateX(3px);}
+.upcoming-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.upcoming-time{font-size:11px;font-weight:700;color:var(--text3);min-width:80px;}
+.upcoming-name{font-family:var(--fd);font-size:14px;font-weight:700;color:var(--text);}
+.upcoming-sub{font-size:12px;color:var(--text3);margin-top:1px;}
+.upcoming-badge{padding:3px 8px;border-radius:20px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;flex-shrink:0;}
+
+/* ── VOICE NOTES + AI ──────────────────────────── */
+.notes-section{margin-top:14px;}
+.voice-bar{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.voice-btn{width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;transition:all .25s;flex-shrink:0;}
+.voice-btn.idle{background:var(--card2);color:var(--text2);}
+.voice-btn.idle:hover{background:var(--blue-dim);color:var(--blue);}
+.voice-btn.recording{background:var(--red);color:#fff;animation:rec-pulse 1s ease-in-out infinite;box-shadow:0 0 0 0 rgba(239,68,68,.4);}
+@keyframes rec-pulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}70%{box-shadow:0 0 0 12px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.voice-status{font-size:12px;color:var(--text3);font-weight:500;}
+.voice-status.active{color:var(--red);font-weight:600;}
+.ai-btn{flex:1;padding:10px 14px;background:linear-gradient(135deg,rgba(168,85,247,.15),rgba(59,130,246,.15));border:1px solid rgba(168,85,247,.3);color:var(--purple);border-radius:8px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:var(--fd);transition:all .25s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.ai-btn:hover{background:linear-gradient(135deg,rgba(168,85,247,.25),rgba(59,130,246,.25));}
+.ai-btn:disabled{opacity:.5;cursor:not-allowed;}
+.ai-result{background:linear-gradient(135deg,rgba(168,85,247,.06),rgba(59,130,246,.06));border:1px solid rgba(168,85,247,.2);border-radius:10px;padding:14px;margin-top:10px;display:none;}
+.ai-result.show{display:block;}
+.ai-result-label{font-size:9px;font-weight:700;letter-spacing:2px;color:var(--purple);text-transform:uppercase;margin-bottom:8px;}
+.ai-summary{font-size:13px;color:var(--text2);line-height:1.7;white-space:pre-wrap;}
+.ai-next{margin-top:10px;padding:10px 12px;background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.2);border-radius:8px;}
+.ai-next-label{font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--gold);text-transform:uppercase;margin-bottom:4px;}
+.ai-next-text{font-size:13px;color:var(--text);font-weight:500;}
+.ai-loading{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text3);padding:8px 0;}
+.ai-dot{width:6px;height:6px;border-radius:50%;background:var(--purple);animation:ai-bounce .8s ease-in-out infinite;}
+.ai-dot:nth-child(2){animation-delay:.15s;}
+.ai-dot:nth-child(3){animation-delay:.3s;}
+@keyframes ai-bounce{0%,80%,100%{transform:scale(0.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+.transcript-preview{font-size:11px;color:var(--text3);font-style:italic;padding:6px 10px;background:var(--card2);border-radius:6px;margin-top:6px;max-height:60px;overflow-y:auto;display:none;}
+.transcript-preview.show{display:block;}
+.notes-history{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;}
+.note-entry{background:var(--card2);border-radius:8px;padding:10px 12px;border-left:3px solid var(--purple);}
+.note-time{font-size:9px;color:var(--text3);margin-bottom:4px;display:flex;justify-content:space-between;}
+.note-text{font-size:12px;color:var(--text2);line-height:1.6;}
+.note-next-step{font-size:11px;font-weight:600;color:var(--gold);margin-top:4px;}
+.save-ai-btn{width:100%;margin-top:8px;padding:9px;background:var(--purple-dim);border:1px solid rgba(168,85,247,.3);color:var(--purple);border-radius:8px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:var(--fd);transition:all .2s;}
+.save-ai-btn:hover{background:var(--purple);color:#fff;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-brand">LocalAppCo</div>
+      <div class="sb-tag">CRM + Calendar</div>
+    </div>
+    <div class="sb-stats">
+      <div class="sb-stat"><div class="sb-stat-n" id="stat-total">0</div><div class="sb-stat-l">Total Leads</div></div>
+      <div class="sb-stat"><div class="sb-stat-n" id="stat-closed" style="color:var(--green)">0</div><div class="sb-stat-l">Closed 💰</div></div>
+      <div class="sb-stat"><div class="sb-stat-n" id="stat-hot" style="color:var(--orange)">0</div><div class="sb-stat-l">Hot Leads</div></div>
+      <div class="sb-stat"><div class="sb-stat-n" id="stat-today">0</div><div class="sb-stat-l">Follow Today</div></div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-nav-title">Pipeline</div>
+      <button class="stage-btn active" onclick="filterStage('all')" id="filter-all">
+        <div class="stage-dot" style="background:#888"></div>
+        <div class="stage-label">All Leads</div>
+        <div class="stage-count" id="count-all">0</div>
+      </button>
+      <button class="stage-btn" onclick="filterStage('new')" id="filter-new">
+        <div class="stage-dot" style="background:var(--blue)"></div>
+        <div class="stage-label">New / Just Called</div>
+        <div class="stage-count" id="count-new">0</div>
+      </button>
+      <button class="stage-btn" onclick="filterStage('contacted')" id="filter-contacted">
+        <div class="stage-dot" style="background:var(--gold)"></div>
+        <div class="stage-label">Contacted</div>
+        <div class="stage-count" id="count-contacted">0</div>
+      </button>
+      <button class="stage-btn" onclick="filterStage('interested')" id="filter-interested">
+        <div class="stage-dot" style="background:var(--purple)"></div>
+        <div class="stage-label">Interested 🔥</div>
+        <div class="stage-count" id="count-interested">0</div>
+      </button>
+      <button class="stage-btn" onclick="filterStage('followup')" id="filter-followup">
+        <div class="stage-dot" style="background:var(--orange)"></div>
+        <div class="stage-label">Follow Up</div>
+        <div class="stage-count" id="count-followup">0</div>
+      </button>
+      <button class="stage-btn" onclick="filterStage('closed')" id="filter-closed">
+        <div class="stage-dot" style="background:var(--green)"></div>
+        <div class="stage-label">Closed 💰</div>
+        <div class="stage-count" id="count-closed">0</div>
+      </button>
+    </div>
+    <div style="padding:14px 12px 8px;border-top:1px solid var(--border);">
+      <div class="sb-nav-title" style="padding:0 8px;margin-bottom:8px;">Views</div>
+      <button class="stage-btn" onclick="showView('crm')" id="view-btn-crm" style="background:var(--gold-dim);border:1px solid rgba(245,200,66,0.15);">
+        <div class="stage-dot" style="background:var(--gold)"></div>
+        <div class="stage-label" style="color:var(--gold)">CRM Pipeline</div>
+      </button>
+      <button class="stage-btn" onclick="showView('calendar')" id="view-btn-calendar">
+        <div class="stage-dot" style="background:var(--purple)"></div>
+        <div class="stage-label">Calendar</div>
+        <div class="stage-count" id="cal-event-count">0</div>
+      </button>
+    </div>
+    <div class="sb-add">
+      <button class="add-btn" id="main-add-btn" onclick="openAddModal()">+ Add Lead</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="main-header">
+      <div>
+        <div class="main-title" id="view-title">All Leads</div>
+        <div class="main-sub" id="view-sub">Your cold call pipeline</div>
+      </div>
+      <div class="search-bar">
+        <input class="search-input" id="search" placeholder="🔍  Search name, company..." oninput="renderLeads()">
+        <button class="add-btn" style="width:auto;padding:9px 18px;font-size:12px;" onclick="openAddModal()">+ Add Lead</button>
+      </div>
+    </div>
+
+    <!-- PIPELINE STRIP -->
+    <div class="pipeline">
+      <div class="pipe-col new" onclick="filterStage('new')">
+        <div class="pipe-n" id="p-new">0</div>
+        <div class="pipe-label">New</div>
+      </div>
+      <div class="pipe-col contacted" onclick="filterStage('contacted')">
+        <div class="pipe-n" id="p-contacted">0</div>
+        <div class="pipe-label">Contacted</div>
+      </div>
+      <div class="pipe-col interested" onclick="filterStage('interested')">
+        <div class="pipe-n" id="p-interested">0</div>
+        <div class="pipe-label">Interested</div>
+      </div>
+      <div class="pipe-col followup" onclick="filterStage('followup')">
+        <div class="pipe-n" id="p-followup">0</div>
+        <div class="pipe-label">Follow Up</div>
+      </div>
+      <div class="pipe-col closed" onclick="filterStage('closed')">
+        <div class="pipe-n" id="p-closed">0</div>
+        <div class="pipe-label">Closed 💰</div>
+      </div>
+    </div>
+
+    <!-- LEADS -->
+    <div class="leads-grid" id="leads-list"></div>
+  </div>
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="overlay" id="add-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Add New Lead</div>
+      <button class="modal-close" onclick="closeModal('add-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fgrid">
+        <div><label class="flbl">Name</label><input class="fin" id="in-name" placeholder="Owner name"></div>
+        <div><label class="flbl">Phone *</label><input class="fin" id="in-phone" placeholder="(555) 000-0000" type="tel"></div>
+      </div>
+      <label class="flbl">Business Name</label>
+      <input class="fin" id="in-company" placeholder="Business name">
+      <label class="flbl">Business Type</label>
+      <select class="fsel" id="in-type">
+        <option value="">Select type...</option>
+        <option>Barbershop</option>
+        <option>Nail Salon</option>
+        <option>Restaurant</option>
+        <option>Bar / Lounge</option>
+        <option>Gym / Fitness</option>
+        <option>Auto Shop</option>
+        <option>Dry Cleaner</option>
+        <option>Contractor</option>
+        <option>Real Estate</option>
+        <option>Medical / Dental</option>
+        <option>Retail Store</option>
+        <option>Other</option>
+      </select>
+      <label class="flbl">Stage</label>
+      <div class="stage-select-row" id="stage-select">
+        <button class="stage-pill sel-new" onclick="selectStage('new')" id="sp-new">New</button>
+        <button class="stage-pill" onclick="selectStage('contacted')" id="sp-contacted">Contacted</button>
+        <button class="stage-pill" onclick="selectStage('interested')" id="sp-interested">Interested 🔥</button>
+        <button class="stage-pill" onclick="selectStage('followup')" id="sp-followup">Follow Up</button>
+        <button class="stage-pill" onclick="selectStage('closed')" id="sp-closed">Closed 💰</button>
+      </div>
+      <label class="flbl">Follow Up Date</label>
+      <input class="fin" id="in-followup" type="date">
+      <label class="flbl">Notes</label>
+      <textarea class="fin" id="in-notes" placeholder="What did they say? Any objections? Interested in?"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('add-modal')">Cancel</button>
+      <button class="btn-save" onclick="saveLead()">Save Lead</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPT MODAL -->
+<div class="overlay" id="script-modal">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="script-name">Follow-Up Script</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px" id="script-co"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('script-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="script-body"></div>
+  </div>
+</div>
+
+
+<!-- CALENDAR VIEW -->
+<div id="cal-view" style="display:none;">
+  <div class="cal-header">
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="calPrev()">‹</button>
+      <div class="cal-month" id="cal-month-label">May 2026</div>
+      <button class="cal-nav-btn" onclick="calNext()">›</button>
+      <button class="cal-today-btn" onclick="calGoToday()">Today</button>
+    </div>
+    <button class="cal-add-btn" onclick="openEventModal()">+ Add Event</button>
+  </div>
+  <div class="cal-grid" id="cal-grid"></div>
+  <div class="upcoming-list">
+    <div class="upcoming-title">📅 Upcoming Events</div>
+    <div id="upcoming-list"></div>
+  </div>
+</div>
+
+<!-- MOB BUTTON -->
+<button class="mob-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+
+<!-- EVENT MODAL -->
+<div class="overlay" id="event-modal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div class="modal-title" id="event-modal-title">Add Event</div>
+      <button class="modal-close" onclick="closeModal('event-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="flbl">Event Title *</label>
+      <input class="fin" id="ev-title" placeholder="e.g. Call with Mike @ Fade Masters">
+      <label class="flbl">Type</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;" id="ev-type-row">
+        <button class="stage-pill sel-new" onclick="selectEvType('call')" id="et-call" style="background:rgba(34,197,94,0.1);color:var(--green);border-color:rgba(34,197,94,0.3);">📞 Call</button>
+        <button class="stage-pill" onclick="selectEvType('meeting')" id="et-meeting">🤝 Meeting</button>
+        <button class="stage-pill" onclick="selectEvType('followup')" id="et-followup">🔁 Follow Up</button>
+        <button class="stage-pill" onclick="selectEvType('demo')" id="et-demo">💻 Demo</button>
+        <button class="stage-pill" onclick="selectEvType('close')" id="et-close">💰 Close</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+        <div><label class="flbl">Date *</label><input class="fin" id="ev-date" type="date" style="margin-bottom:0"></div>
+        <div><label class="flbl">Time</label><input class="fin" id="ev-time" type="time" style="margin-bottom:0"></div>
+      </div>
+      <label class="flbl">Link to Lead (optional)</label>
+      <select class="fsel" id="ev-lead">
+        <option value="">No lead linked</option>
+      </select>
+      <label class="flbl">Notes</label>
+      <textarea class="fin" id="ev-notes" placeholder="Prep notes, address, what to bring..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="ev-delete-btn" style="color:var(--red);border-color:rgba(239,68,68,0.3);display:none;" onclick="deleteEvent()">Delete</button>
+      <button class="btn-cancel" onclick="closeModal('event-modal')">Cancel</button>
+      <button class="btn-save" onclick="saveEvent()">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────
+var STORE_KEY = 'localappco_crm_v1';
+var leads = [];
+var editId = null;
+var currentFilter = 'all';
+var selectedStage = 'new';
+
+function load(){
+  try{var d=localStorage.getItem(STORE_KEY);if(d)leads=JSON.parse(d);}catch(e){}
+}
+function save(){
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(leads));}catch(e){}
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+
+// ─── STAGE CONFIG ────────────────────────────────────────
+var STAGES = {
+  new:      {label:'New',      color:'var(--blue)',   script:'cold'},
+  contacted:{label:'Contacted',color:'var(--gold)',   script:'followup1'},
+  interested:{label:'Interested 🔥',color:'var(--purple)',script:'followup2'},
+  followup: {label:'Follow Up',color:'var(--orange)', script:'followup3'},
+  closed:   {label:'Closed 💰',color:'var(--green)',  script:'closed'}
+};
+
+// ─── SCRIPTS ─────────────────────────────────────────────
+function getScript(lead){
+  var n = lead.name ? lead.name.split(' ')[0] : 'there';
+  var co = lead.company || 'your business';
+  var type = lead.type || 'business';
+  var scripts = {
+    cold: {
+      title: '📞 Cold Call Script',
+      steps:[
+        {label:'OPENING',text:`"Hey, is this the owner? ... Hey <em>${n}</em>, this is Simon — I build automated customer systems for local businesses here in Addison. Quick question — are you currently following up with your customers after they visit, or are they just coming and going?"`},
+        {label:'THE PITCH',text:`"That's actually why I'm calling. I build a system that automatically texts customers after every visit, brings them back in, collects 5-star reviews, and books new appointments — all on autopilot. Businesses around here are leaving serious money on the table without it. Can I text you a 60-second demo right now?"`},
+        {label:'IF THEY SAY YES',text:`"Perfect — what's the best number to text you on?" → Send the demo link immediately after hanging up.`},
+        {label:'IF THEY HAVE A SITE',text:`"Perfect — that's even better. When someone Googles <em>${co}</em> on their phone right now, does your site make them want to walk in? I can show you what it looks like when it does."`},
+        {label:'IF BUSY',text:`"Totally get it — can I just text you one link? Takes 10 seconds, no obligation. What number?"`}
+      ],
+      text: `Hey ${n}! This is Simon from LocalAppCo 👋\n\nI build automated customer systems for local businesses in Addison — websites, booking, auto follow-up texts, review collection, all on autopilot.\n\nI'd love to show you what we built for businesses like ${co}. Here's a 60-sec demo 👇\n\n[YOUR PITCH DECK LINK]\n\nStarting at $300 setup. Worth a quick call? → (224) 944-8652`
+    },
+    followup1: {
+      title: '📲 Follow-Up #1 (Day 2)',
+      steps:[
+        {label:'OPENING',text:`"Hey <em>${n}</em>, this is Simon — I called yesterday about the automated customer system for <em>${co}</em>. Did you get a chance to check out that demo I sent?"`},
+        {label:'IF YES / SAW IT',text:`"What did you think? ... [listen] ... So the system basically runs itself — you get new bookings, your regulars come back automatically, and you're collecting reviews without doing anything. What part is most interesting for ${co}?"`},
+        {label:'IF NO / BUSY',text:`"No worries — can I ask real quick, what's the one thing you wish was more automatic at ${co}? Just curious." → Tie their answer to your solution.`},
+        {label:'THE CLOSE',text:`"Honestly the best next step is just a 15-minute call — I'll show you exactly what it looks like for a ${type} like yours. When's better, today or tomorrow?"`}
+      ],
+      text: `Hey ${n}, Simon from LocalAppCo again 👋\n\nJust following up — did you get a chance to check out the demo I sent for ${co}?\n\nI put together a quick preview of what the system would look like specifically for a ${type}. Takes 15 minutes to walk through.\n\nWorth a quick call today? → (224) 944-8652\n\n[YOUR PITCH DECK LINK]`
+    },
+    followup2: {
+      title: '🔥 Hot Lead Script — They\'re Interested!',
+      steps:[
+        {label:'OPENING',text:`"Hey <em>${n}</em>! Simon here — glad you're interested. I wanted to walk you through exactly what we'd build for <em>${co}</em> specifically so you can see the full picture."`},
+        {label:'THE VALUE STACK',text:`"So here's what you get: full website rebuild, online booking, automated texts after every visit, review requests on autopilot, a customer loyalty program, and a mobile app. Everything runs without you touching it."`},
+        {label:'THE MONEY MATH',text:`"Think about it — if this brings back just 3 customers a month who wouldn't have come back, and they each spend $50... that's $150/month. The system pays for itself in 2 months and after that it's pure profit."`},
+        {label:'THE CLOSE',text:`"I only need $150 today to lock in your spot and I'll have a full draft to you within the week. The other $150 when you approve it. Does that work for you?"`}
+      ],
+      text: `Hey ${n}! Simon from LocalAppCo 🔥\n\nExcited to work with ${co}! Here's a quick breakdown of everything you're getting:\n\n✅ Full website rebuild\n✅ Online booking system\n✅ Auto follow-up texts to every customer\n✅ Review collection on autopilot\n✅ Customer loyalty program\n✅ Mobile app\n\nAll for $300 setup + small monthly fee.\n\nReady to lock in your spot? Just $150 today to get started. Call me → (224) 944-8652`
+    },
+    followup3: {
+      title: '⏰ Follow-Up #3 — Create Urgency',
+      steps:[
+        {label:'OPENING',text:`"Hey <em>${n}</em>, Simon again. I've got a spot opening up this week and I wanted to give <em>${co}</em> first dibs before I fill it with another ${type} in the area."`},
+        {label:'THE URGENCY',text:`"I only take on a few businesses at a time so I can actually focus on each one. I've got one more spot this week — after that I'm booked out 3 weeks."`},
+        {label:'THE EASY YES',text:`"Honestly all I need is $150 to hold your spot — you don't even have to fully commit yet. If you don't love the draft I'll refund you, no questions asked. Fair enough?"`},
+        {label:'LAST RESORT',text:`"Even if the timing isn't right — what would need to change for this to make sense for ${co}?" → Get intel for the future.`}
+      ],
+      text: `Hey ${n}, Simon from LocalAppCo.\n\nI have one spot left this week and thought of ${co} first.\n\nI only work with a few businesses at a time — after this I'm booked out 3 weeks.\n\nAll I need is $150 to hold your spot. If you don't love the draft, full refund — no questions asked.\n\nWorth a 10-minute call? → (224) 944-8652`
+    },
+    closed: {
+      title: '🎉 Closed! Next Steps',
+      steps:[
+        {label:'COLLECT PAYMENT',text:`"Awesome ${n}! So I'll send you a Cash App request for $150 right now — my Cash App is <em>$SimonLloyd</em>. Once that's confirmed I'll start on ${co}'s site today."`},
+        {label:'GATHER INFO',text:`"I just need a few things from you: your logo if you have one, your hours, any photos of the business, and a quick description of your services. Can you text those over to (224) 944-8652?"`},
+        {label:'SET EXPECTATIONS',text:`"I'll have a draft to you within 5-7 days. You'll be able to review it and request any changes before we go live. Sound good?"`},
+        {label:'ASK FOR REFERRALS',text:`"One more thing — do you know any other business owners around here who could use something like this? I'll give you $50 off your monthly for every referral that signs up."`}
+      ],
+      text: `Hey ${n}! So excited to work with ${co} 🎉\n\nHere's what I need to get started:\n📸 Logo (if you have one)\n🕐 Business hours\n📷 Any photos of the business\n📝 List of your services + prices\n\nSend those to (224) 944-8652 and I'll get started right away!\n\nCash App: $SimonLloyd — $150 to lock in your spot 💰`
+    }
+  };
+  return scripts[STAGES[lead.stage]?STAGES[lead.stage].script:'cold'] || scripts.cold;
+}
+
+// ─── RENDER ──────────────────────────────────────────────
+function getFollowupStatus(lead){
+  if(!lead.followupDate) return null;
+  var today = new Date(); today.setHours(0,0,0,0);
+  var fu = new Date(lead.followupDate); fu.setHours(0,0,0,0);
+  var diff = Math.round((fu-today)/(1000*60*60*24));
+  if(diff < 0) return {label:'OVERDUE',cls:'urgent'};
+  if(diff === 0) return {label:'TODAY',cls:'today'};
+  if(diff === 1) return {label:'TOMORROW',cls:'upcoming'};
+  if(diff <= 3) return {label:'IN '+diff+' DAYS',cls:'upcoming'};
+  return null;
+}
+
+function renderLeads(){
+  var q = document.getElementById('search').value.toLowerCase();
+  var filtered = leads.filter(function(l){
+    var matchStage = currentFilter==='all' || l.stage===currentFilter;
+    var matchQ = !q || (l.name||'').toLowerCase().includes(q) || (l.company||'').toLowerCase().includes(q) || (l.phone||'').includes(q);
+    return matchStage && matchQ;
+  });
+  filtered.sort(function(a,b){
+    // Overdue first, then by date added
+    var fa=getFollowupStatus(a),fb=getFollowupStatus(b);
+    if(fa&&fa.cls==='urgent'&&(!fb||fb.cls!=='urgent'))return -1;
+    if(fb&&fb.cls==='urgent'&&(!fa||fa.cls!=='urgent'))return 1;
+    return b.added - a.added;
+  });
+
+  var html = '';
+  if(!filtered.length){
+    html = '<div class="empty"><div class="empty-icon">'+(currentFilter==='all'?'📋':'🔍')+'</div><div class="empty-t">'+(currentFilter==='all'?'No leads yet':'No leads in this stage')+'</div><div class="empty-s">'+(currentFilter==='all'?'Hit + Add Lead to add your first cold call':'Move leads here as you call them')+'</div></div>';
+  } else {
+    filtered.forEach(function(lead){
+      var initials = (lead.name||lead.company||'?').split(' ').map(function(w){return w[0]}).slice(0,2).join('').toUpperCase();
+      var fu = getFollowupStatus(lead);
+      var fuTag = fu ? '<div class="lead-followup-tag '+fu.cls+'">'+fu.label+'</div>' : '';
+      var lastNote = lead.noteHistory && lead.noteHistory.length ? lead.noteHistory[lead.noteHistory.length-1] : null;
+      var noteTag = lastNote ? '<div style="font-size:10px;color:var(--text3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;">→ '+lastNote.nextStep+'</div>' : '';
+      html += '<div class="lead-card '+lead.stage+'" data-id="'+lead.id+'" onclick="openScript(this.dataset.id)">';
+      html += '<div class="lead-avatar">'+initials+'</div>';
+      html += '<div><div class="lead-name">'+(lead.name||'Unknown Owner')+'</div><div class="lead-co">'+(lead.company||'—')+' '+(lead.type?'· '+lead.type:'')+'</div><div class="lead-phone">'+(lead.phone||'No phone')+'</div>'+fuTag+noteTag+'</div>';
+      html += '<div><div class="lead-stage '+lead.stage+'">'+STAGES[lead.stage].label+'</div><div class="lead-time" style="margin-top:6px">'+timeAgo(lead.added)+'</div></div>';
+      html += '<div class="lead-actions">';
+      html += '<a href="tel:'+lead.phone.replace(/\D/g,'')+'" class="la-btn call" onclick="event.stopPropagation()">📞 Call</a>';
+      html += '<button class="la-btn script" onclick="event.stopPropagation();openScript(\''+lead.id+'\')">Script</button>';
+      html += '<button class="la-btn" data-id="'+lead.id+'" onclick="event.stopPropagation();openEdit(this.dataset.id)">Edit</button>';
+      html += '</div>';
+      html += '</div>';
+    });
+  }
+  document.getElementById('leads-list').innerHTML = html;
+  updateCounts();
+}
+
+function timeAgo(ts){
+  var d=Date.now()-ts, m=Math.floor(d/60000), h=Math.floor(d/3600000);
+  if(m<1)return 'just now';
+  if(m<60)return m+'m ago';
+  if(h<24)return h+'h ago';
+  return Math.floor(h/24)+'d ago';
+}
+
+function updateCounts(){
+  var counts={all:leads.length,new:0,contacted:0,interested:0,followup:0,closed:0};
+  var todayCount=0;
+  leads.forEach(function(l){
+    if(counts[l.stage]!==undefined)counts[l.stage]++;
+    var fu=getFollowupStatus(l);
+    if(fu&&(fu.cls==='today'||fu.cls==='urgent'))todayCount++;
+  });
+  Object.keys(counts).forEach(function(k){
+    var el=document.getElementById('count-'+k);
+    if(el)el.textContent=counts[k];
+    var p=document.getElementById('p-'+k);
+    if(p)p.textContent=counts[k];
+  });
+  document.getElementById('stat-total').textContent=leads.length;
+  document.getElementById('stat-closed').textContent=counts.closed;
+  document.getElementById('stat-hot').textContent=counts.interested+counts.followup;
+  document.getElementById('stat-today').textContent=todayCount;
+}
+
+// ─── FILTER ──────────────────────────────────────────────
+function filterStage(stage){
+  currentFilter=stage;
+  document.querySelectorAll('.stage-btn').forEach(function(b){b.classList.remove('active');});
+  var el=document.getElementById('filter-'+stage);
+  if(el)el.classList.add('active');
+  var titles={all:'All Leads',new:'New Leads',contacted:'Contacted',interested:'Interested 🔥',followup:'Follow Up',closed:'Closed 💰'};
+  var subs={all:'Your full pipeline',new:'Just called — need follow-up text',contacted:'Demo sent — follow up tomorrow',interested:'Hot — push to close',followup:'Needs another touch',closed:'Paid clients 💰'};
+  document.getElementById('view-title').textContent=titles[stage]||stage;
+  document.getElementById('view-sub').textContent=subs[stage]||'';
+  renderLeads();
+}
+
+// ─── ADD / EDIT ──────────────────────────────────────────
+function openAddModal(){
+  editId=null;
+  document.getElementById('modal-title').textContent='Add New Lead';
+  document.getElementById('in-name').value='';
+  document.getElementById('in-phone').value='';
+  document.getElementById('in-company').value='';
+  document.getElementById('in-type').value='';
+  document.getElementById('in-notes').value='';
+  document.getElementById('in-followup').value='';
+  selectStage('new');
+  document.getElementById('add-modal').classList.add('open');
+  setTimeout(function(){document.getElementById('in-name').focus();},100);
+}
+
+function openEdit(id){
+  var lead=leads.find(function(l){return l.id===id;});
+  if(!lead)return;
+  editId=id;
+  document.getElementById('modal-title').textContent='Edit Lead';
+  document.getElementById('in-name').value=lead.name||'';
+  document.getElementById('in-phone').value=lead.phone||'';
+  document.getElementById('in-company').value=lead.company||'';
+  document.getElementById('in-type').value=lead.type||'';
+  document.getElementById('in-notes').value=lead.notes||'';
+  document.getElementById('in-followup').value=lead.followupDate||'';
+  selectStage(lead.stage||'new');
+  document.getElementById('add-modal').classList.add('open');
+}
+
+function selectStage(s){
+  selectedStage=s;
+  document.querySelectorAll('.stage-pill').forEach(function(p){
+    p.className='stage-pill';
+  });
+  var sp=document.getElementById('sp-'+s);
+  if(sp)sp.className='stage-pill sel-'+s;
+}
+
+function saveLead(){
+  var phone=document.getElementById('in-phone').value.trim();
+  var company=document.getElementById('in-company').value.trim();
+  if(!phone&&!company){alert('Add at least a phone number or business name.');return;}
+  
+  // Set auto follow-up date if not set
+  var fuDate = document.getElementById('in-followup').value;
+  if(!fuDate && selectedStage==='new'){
+    var tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+    fuDate = tomorrow.toISOString().split('T')[0];
+  }
+
+  if(editId){
+    var idx=leads.findIndex(function(l){return l.id===editId;});
+    if(idx>-1){
+      leads[idx].name=document.getElementById('in-name').value.trim();
+      leads[idx].phone=phone;
+      leads[idx].company=company;
+      leads[idx].type=document.getElementById('in-type').value;
+      leads[idx].stage=selectedStage;
+      leads[idx].notes=document.getElementById('in-notes').value.trim();
+      leads[idx].followupDate=fuDate;
+    }
+  } else {
+    leads.unshift({
+      id:uid(),
+      name:document.getElementById('in-name').value.trim(),
+      phone:phone,
+      company:company,
+      type:document.getElementById('in-type').value,
+      stage:selectedStage,
+      notes:document.getElementById('in-notes').value.trim(),
+      followupDate:fuDate,
+      added:Date.now()
+    });
+  }
+  save();
+  closeModal('add-modal');
+  renderLeads();
+}
+
+// ─── SCRIPT MODAL ────────────────────────────────────────
+function openScript(id){
+  var lead=leads.find(function(l){return l.id===id;});
+  if(!lead)return;
+  var sc=getScript(lead);
+  document.getElementById('script-name').textContent=sc.title;
+  document.getElementById('script-co').textContent=(lead.name||'')+(lead.company?' · '+lead.company:'');
+  
+  var html='';
+  // Call now bar
+  if(lead.phone){
+    html+='<div class="call-now-bar"><div><div class="call-now-t">📞 Call Now</div><div class="call-now-n">'+lead.phone+'</div></div><a href="tel:'+lead.phone.replace(/\D/g,'')+'" class="btn-call-now">Dial →</a></div>';
+  }
+
+  // Script steps
+  sc.steps.forEach(function(step){
+    html+='<div class="script-box"><div class="script-step">'+step.label+'</div><div class="script-text">'+step.text+'</div></div>';
+  });
+
+  html+='<div class="divider"></div>';
+  html+='<div class="sb-nav-title" style="margin-bottom:10px">📱 FOLLOW-UP TEXT — COPY & SEND</div>';
+  html+='<div class="text-preview">'+sc.text+'</div>';
+  html+='<button class="copy-btn" onclick="copyText(\''+encodeURIComponent(sc.text)+'\')">📋 Copy Text Message</button>';
+
+  // Stage mover
+  html+='<div class="divider"></div>';
+  html+='<div class="sb-nav-title" style="margin-bottom:10px">MOVE STAGE</div>';
+  html+='<div class="stage-select-row">';
+  Object.keys(STAGES).forEach(function(s){
+    var active = lead.stage===s;
+    html+='<button class="stage-pill'+(active?' sel-'+s:'')+'" onclick="moveStage(\''+id+'\',\''+s+'\')">'+STAGES[s].label+'</button>';
+  });
+  html+='</div>';
+
+  // Notes
+  html+='<div class="divider"></div>';
+  html+='<div class="sb-nav-title" style="margin-bottom:8px">NOTES</div>';
+  html+='<textarea class="notes-area" id="modal-notes" placeholder="Add notes from this call...">'+(lead.notes||'')+'</textarea>';
+  html+='<button class="copy-btn" style="margin-top:8px" onclick="saveNotes(\''+id+'\')">💾 Save Notes</button>';
+
+  document.getElementById('script-body').innerHTML=html;
+  document.getElementById('script-modal').classList.add('open');
+}
+
+function moveStage(id,stage){
+  var lead=leads.find(function(l){return l.id===id;});
+  if(!lead)return;
+  lead.stage=stage;
+  // Auto-set follow-up
+  if(stage==='new'||stage==='contacted'||stage==='followup'){
+    var d=new Date();
+    var days=stage==='new'?1:stage==='contacted'?2:3;
+    d.setDate(d.getDate()+days);
+    lead.followupDate=d.toISOString().split('T')[0];
+  }
+  save();
+  renderLeads();
+  // Update pills in modal
+  document.querySelectorAll('#script-body .stage-pill').forEach(function(p){p.className='stage-pill';});
+  var sp=document.querySelector('#script-body .stage-pill[onclick*="\''+stage+'\'"]');
+  if(sp)sp.className='stage-pill sel-'+stage;
+  // Refresh script title
+  var sc=getScript(lead);
+  document.getElementById('script-name').textContent=sc.title;
+}
+
+function saveNotes(id){
+  var lead=leads.find(function(l){return l.id===id;});
+  if(!lead)return;
+  lead.notes=document.getElementById('modal-notes').value;
+  save();
+  var btn=event.target;
+  btn.textContent='✅ Saved!';
+  setTimeout(function(){btn.textContent='💾 Save Notes';},1500);
+}
+
+function copyText(encoded){
+  var text=decodeURIComponent(encoded);
+  navigator.clipboard.writeText(text).then(function(){
+    var btn=event.target;
+    btn.textContent='✅ Copied!';
+    setTimeout(function(){btn.textContent='📋 Copy Text Message';},2000);
+  }).catch(function(){
+    prompt('Copy this text:',text);
+  });
+}
+
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+}
+
+// Close on overlay click
+document.querySelectorAll('.overlay').forEach(function(o){
+  o.addEventListener('click',function(e){if(e.target===o)o.classList.remove('open');});
+});
+
+
+// ─── CALENDAR ────────────────────────────────────────────
+var CAL_KEY = 'localappco_cal_v1';
+var events = [];
+var calYear = new Date().getFullYear();
+var calMonth = new Date().getMonth();
+var editEventId = null;
+var selectedEvType = 'call';
+var currentView = 'crm';
+
+function loadEvents(){try{var d=localStorage.getItem(CAL_KEY);if(d)events=JSON.parse(d);}catch(e){}}
+function saveEvents(){try{localStorage.setItem(CAL_KEY,JSON.stringify(events));}catch(e){}}
+
+var EV_COLORS = {
+  call:{bg:'rgba(34,197,94,0.2)',color:'var(--green)',label:'📞 Call'},
+  meeting:{bg:'rgba(59,130,246,0.2)',color:'var(--blue)',label:'🤝 Meeting'},
+  followup:{bg:'rgba(245,200,66,0.2)',color:'var(--gold)',label:'🔁 Follow Up'},
+  demo:{bg:'rgba(168,85,247,0.2)',color:'var(--purple)',label:'💻 Demo'},
+  close:{bg:'rgba(249,115,22,0.2)',color:'var(--orange)',label:'💰 Close'}
+};
+
+function showView(v){
+  currentView = v;
+  var crm = document.getElementById('leads-list');
+  var cal = document.getElementById('cal-view');
+  var pipe = document.querySelector('.pipeline');
+  var mhdr = document.querySelector('.main-header');
+  var addBtn = document.getElementById('main-add-btn');
+  var search = document.querySelector('.search-bar');
+
+  // Update sidebar buttons
+  document.getElementById('view-btn-crm').style.background = v==='crm' ? 'var(--gold-dim)' : 'transparent';
+  document.getElementById('view-btn-crm').style.border = v==='crm' ? '1px solid rgba(245,200,66,0.15)' : 'none';
+  document.querySelector('#view-btn-crm .stage-label').style.color = v==='crm' ? 'var(--gold)' : '';
+  document.getElementById('view-btn-calendar').style.background = v==='calendar' ? 'rgba(168,85,247,0.1)' : 'transparent';
+  document.getElementById('view-btn-calendar').style.border = v==='calendar' ? '1px solid rgba(168,85,247,0.2)' : 'none';
+  document.querySelector('#view-btn-calendar .stage-label').style.color = v==='calendar' ? 'var(--purple)' : '';
+
+  if(v==='crm'){
+    crm.style.display='flex';
+    if(pipe)pipe.style.display='grid';
+    if(search)search.style.display='flex';
+    addBtn.textContent='+ Add Lead';
+    addBtn.onclick=openAddModal;
+    document.getElementById('view-title').textContent='All Leads';
+    document.getElementById('view-sub').textContent='Your cold call pipeline';
+    renderLeads();
+  } else {
+    crm.style.display='none';
+    if(pipe)pipe.style.display='none';
+    if(search)search.style.display='none';
+    cal.style.display='block';
+    addBtn.textContent='+ Add Event';
+    addBtn.onclick=openEventModal;
+    document.getElementById('view-title').textContent='Calendar';
+    document.getElementById('view-sub').textContent='Your calls, meetings & follow-ups';
+    renderCal();
+  }
+}
+
+function renderCal(){
+  var months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-month-label').textContent = months[calMonth]+' '+calYear;
+
+  var today = new Date();
+  var firstDay = new Date(calYear, calMonth, 1).getDay();
+  var daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  var daysInPrev = new Date(calYear, calMonth, 0).getDate();
+
+  var html = '';
+  var dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  dayNames.forEach(function(d){html+='<div class="cal-day-name">'+d+'</div>';});
+
+  var totalCells = Math.ceil((firstDay+daysInMonth)/7)*7;
+  for(var i=0;i<totalCells;i++){
+    var dayNum, month = calMonth, year = calYear, otherMonth = false;
+    if(i<firstDay){dayNum=daysInPrev-(firstDay-i-1);month=calMonth-1;if(month<0){month=11;year=calYear-1;}otherMonth=true;}
+    else if(i>=firstDay+daysInMonth){dayNum=i-firstDay-daysInMonth+1;month=calMonth+1;if(month>11){month=0;year=calYear+1;}otherMonth=true;}
+    else{dayNum=i-firstDay+1;}
+    
+    var isToday=(!otherMonth&&dayNum===today.getDate()&&calMonth===today.getMonth()&&calYear===today.getFullYear());
+    var dateStr=year+'-'+String(month+1).padStart(2,'0')+'-'+String(dayNum).padStart(2,'0');
+    var dayEvents=events.filter(function(e){return e.date===dateStr;}).sort(function(a,b){return (a.time||'').localeCompare(b.time||'');});
+    
+    html+='<div class="cal-day'+(otherMonth?' other-month':'')+(isToday?' today':'')+'" data-date="'+dateStr+'" onclick="calDayClick(this.dataset.date)">';
+    html+='<div class="cal-day-num">'+dayNum+'</div>';
+    var shown=0;
+    dayEvents.forEach(function(ev,idx){
+      if(idx<3){
+        var ec=EV_COLORS[ev.type]||EV_COLORS.call;
+        var timeStr=ev.time?ev.time+' ':'';
+        html+='<div class="cal-event '+ev.type+'" data-evid="'+ev.id+'" onclick="event.stopPropagation();openEventEdit(this.dataset.evid)">'+timeStr+ev.title+'</div>';
+        shown++;
+      }
+    });
+    if(dayEvents.length>3)html+='<div class="cal-more">+'+(dayEvents.length-3)+' more</div>';
+    html+='</div>';
+  }
+  document.getElementById('cal-grid').innerHTML=html;
+
+  // Upcoming list
+  var now = new Date(); now.setHours(0,0,0,0);
+  var upcoming = events.filter(function(e){
+    var d=new Date(e.date+'T00:00:00');return d>=now;
+  }).sort(function(a,b){
+    var da=a.date+(a.time||''), db=b.date+(b.time||'');
+    return da.localeCompare(db);
+  }).slice(0,8);
+
+  var uhtml='';
+  if(!upcoming.length){uhtml='<div style="color:var(--text3);font-size:13px;padding:16px 0;">No upcoming events. Hit + Add Event to schedule a call or meeting.</div>';}
+  upcoming.forEach(function(ev){
+    var ec=EV_COLORS[ev.type]||EV_COLORS.call;
+    var d=new Date(ev.date+'T00:00:00');
+    var today2=new Date();today2.setHours(0,0,0,0);
+    var diff=Math.round((d-today2)/(1000*60*60*24));
+    var dayLabel=diff===0?'Today':diff===1?'Tomorrow':d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    var lead=ev.leadId?leads.find(function(l){return l.id===ev.leadId;}):null;
+    uhtml+='<div class="upcoming-item" data-evid="'+ev.id+'" onclick="openEventEdit(this.dataset.evid)">';
+    uhtml+='<div class="upcoming-dot" style="background:'+ec.color+'"></div>';
+    uhtml+='<div class="upcoming-time">'+dayLabel+(ev.time?'<br>'+formatTime(ev.time):'')+'</div>';
+    uhtml+='<div style="flex:1"><div class="upcoming-name">'+ev.title+'</div><div class="upcoming-sub">'+(lead?lead.company||lead.name:'')+(ev.notes?'<br>'+ev.notes.slice(0,50):'')+'</div></div>';
+    uhtml+='<div class="upcoming-badge" style="background:'+ec.bg+';color:'+ec.color+'">'+ec.label+'</div>';
+    uhtml+='</div>';
+  });
+  document.getElementById('upcoming-list').innerHTML=uhtml;
+
+  // Update count in sidebar
+  var cnt=events.filter(function(e){var d=new Date(e.date+'T00:00:00');var n=new Date();n.setHours(0,0,0,0);return d>=n;}).length;
+  document.getElementById('cal-event-count').textContent=cnt;
+}
+
+function formatTime(t){
+  if(!t)return '';
+  var parts=t.split(':');
+  var h=parseInt(parts[0]),m=parts[1];
+  return (h%12||12)+':'+m+(h>=12?'pm':'am');
+}
+
+function calPrev(){if(calMonth===0){calMonth=11;calYear--;}else{calMonth--;}renderCal();}
+function calNext(){if(calMonth===11){calMonth=0;calYear++;}else{calMonth++;}renderCal();}
+function calGoToday(){calYear=new Date().getFullYear();calMonth=new Date().getMonth();renderCal();}
+
+function calDayClick(dateStr){
+  openEventModal(dateStr);
+}
+
+// ─── EVENT MODAL ─────────────────────────────────────────
+function openEventModal(dateStr){
+  editEventId=null;
+  document.getElementById('event-modal-title').textContent='Add Event';
+  document.getElementById('ev-title').value='';
+  document.getElementById('ev-notes').value='';
+  document.getElementById('ev-date').value=dateStr||new Date().toISOString().split('T')[0];
+  document.getElementById('ev-time').value='';
+  document.getElementById('ev-delete-btn').style.display='none';
+  selectEvType('call');
+  // Populate leads dropdown
+  populateLeadsDrop();
+  document.getElementById('event-modal').classList.add('open');
+  setTimeout(function(){document.getElementById('ev-title').focus();},100);
+}
+
+function openEventEdit(id){
+  var ev=events.find(function(e){return e.id===id;});
+  if(!ev)return;
+  editEventId=id;
+  document.getElementById('event-modal-title').textContent='Edit Event';
+  document.getElementById('ev-title').value=ev.title||'';
+  document.getElementById('ev-notes').value=ev.notes||'';
+  document.getElementById('ev-date').value=ev.date||'';
+  document.getElementById('ev-time').value=ev.time||'';
+  document.getElementById('ev-delete-btn').style.display='inline-flex';
+  selectEvType(ev.type||'call');
+  populateLeadsDrop(ev.leadId);
+  document.getElementById('event-modal').classList.add('open');
+}
+
+function populateLeadsDrop(selectedId){
+  var sel=document.getElementById('ev-lead');
+  sel.innerHTML='<option value="">No lead linked</option>';
+  leads.forEach(function(l){
+    var opt=document.createElement('option');
+    opt.value=l.id;
+    opt.textContent=(l.name||'Unknown')+' — '+(l.company||'No company');
+    if(l.id===selectedId)opt.selected=true;
+    sel.appendChild(opt);
+  });
+}
+
+function selectEvType(t){
+  selectedEvType=t;
+  var types=['call','meeting','followup','demo','close'];
+  var colors={call:'rgba(34,197,94',meeting:'rgba(59,130,246',followup:'rgba(245,200,66',demo:'rgba(168,85,247',close:'rgba(249,115,22'};
+  types.forEach(function(tp){
+    var btn=document.getElementById('et-'+tp);
+    if(!btn)return;
+    if(tp===t){
+      btn.style.background=colors[tp]+',.15)';
+      btn.style.borderColor=colors[tp]+',.4)';
+      var textColors={call:'var(--green)',meeting:'var(--blue)',followup:'var(--gold)',demo:'var(--purple)',close:'var(--orange)'};
+      btn.style.color=textColors[tp];
+    } else {
+      btn.style.background='transparent';
+      btn.style.borderColor='var(--border)';
+      btn.style.color='var(--text3)';
+    }
+  });
+}
+
+function saveEvent(){
+  var title=document.getElementById('ev-title').value.trim();
+  var date=document.getElementById('ev-date').value;
+  if(!title||!date){alert('Add a title and date.');return;}
+  var ev={
+    id:editEventId||uid(),
+    title:title,
+    type:selectedEvType,
+    date:date,
+    time:document.getElementById('ev-time').value,
+    leadId:document.getElementById('ev-lead').value||null,
+    notes:document.getElementById('ev-notes').value.trim()
+  };
+  if(editEventId){
+    var idx=events.findIndex(function(e){return e.id===editEventId;});
+    if(idx>-1)events[idx]=ev;
+  } else {
+    events.push(ev);
+  }
+  saveEvents();
+  closeModal('event-modal');
+  if(currentView==='calendar')renderCal();
+}
+
+function deleteEvent(){
+  if(!editEventId)return;
+  if(!confirm('Delete this event?'))return;
+  events=events.filter(function(e){return e.id!==editEventId;});
+  saveEvents();
+  closeModal('event-modal');
+  if(currentView==='calendar')renderCal();
+}
+
+
+// ─── VOICE NOTES + AI SUMMARIZER ─────────────────────────────────────────
+var mediaRecorder = null;
+var audioChunks = [];
+var isRecording = false;
+var recognition = null;
+var liveTranscript = '';
+var currentLeadId = null;
+
+function toggleRecording(){
+  if(isRecording) stopRecording();
+  else startRecording();
+}
+
+function startRecording(){
+  liveTranscript = '';
+  var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRec){
+    alert('Voice notes require Chrome. You can still type notes manually.');
+    return;
+  }
+  recognition = new SpeechRec();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-US';
+  recognition.onresult = function(e){
+    var interim = '';
+    var final = '';
+    for(var i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal) final += e.results[i][0].transcript+' ';
+      else interim += e.results[i][0].transcript;
+    }
+    liveTranscript += final;
+    var preview = document.getElementById('transcript-preview');
+    if(preview){
+      preview.textContent = liveTranscript + interim;
+      preview.classList.add('show');
+    }
+  };
+  recognition.onerror = function(){ stopRecording(); };
+  recognition.onend = function(){
+    if(isRecording) recognition.start();
+  };
+  recognition.start();
+  isRecording = true;
+  var btn = document.getElementById('voice-btn');
+  var status = document.getElementById('voice-status');
+  if(btn){ btn.classList.remove('idle'); btn.classList.add('recording'); btn.textContent = '⏹️'; }
+  if(status){ status.textContent = '🔴 Recording... tap to stop'; status.classList.add('active'); }
+}
+
+function stopRecording(){
+  isRecording = false;
+  if(recognition){ try{ recognition.stop(); }catch(e){} recognition = null; }
+  var btn = document.getElementById('voice-btn');
+  var status = document.getElementById('voice-status');
+  if(btn){ btn.classList.remove('recording'); btn.classList.add('idle'); btn.textContent = '🎙️'; }
+  if(status){ status.textContent = 'Tap mic to record another note'; status.classList.remove('active'); }
+  // Append to notes textarea
+  if(liveTranscript.trim()){
+    var ta = document.getElementById('modal-notes');
+    if(ta){
+      var existing = ta.value.trim();
+      ta.value = (existing ? existing + '\n\n' : '') + liveTranscript.trim();
+    }
+  }
+}
+
+function aiSummarize(leadId){
+  var notes = document.getElementById('modal-notes').value.trim();
+  if(!notes){ alert('Add some notes first — type or use the mic.'); return; }
+  var lead = leads.find(function(l){ return l.id === leadId; });
+  var resultBox = document.getElementById('ai-result-box');
+  var aiBtn = document.getElementById('ai-summarize-btn');
+  resultBox.innerHTML = '<div class="ai-loading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>AI is reading your notes...</span></div>';
+  resultBox.classList.add('show');
+  if(aiBtn) aiBtn.disabled = true;
+
+  var systemPrompt = 'You are a sales CRM assistant for Simon, a local app developer in Addison TX who sells websites and customer automation systems to local businesses. Your job is to read raw call notes (possibly from voice transcription) and output a clean summary plus a specific next step. Output ONLY valid JSON with no markdown, no backticks. Format: {"summary":"2-3 sentence max summary of what happened on the call","nextStep":"Specific action Simon should take and when","stage":"new|contacted|interested|followup|closed"}';
+
+  var userPrompt = 'Lead: '+(lead?((lead.name||'')+(lead.company?' at '+lead.company:'')):'Unknown')+'\nCurrent stage: '+(lead?lead.stage:'unknown')+'\nRaw notes: '+notes+'\n\nSummarize and give next step.';
+
+  fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:400,
+      system: systemPrompt,
+      messages:[{role:'user',content:userPrompt}]
+    })
+  }).then(function(r){ return r.json(); })
+  .then(function(data){
+    var text = data.content && data.content[0] ? data.content[0].text : '';
+    var parsed;
+    try{
+      var clean = text.replace(/```json|```/g,'').trim();
+      parsed = JSON.parse(clean);
+    }catch(e){
+      parsed = {summary: text, nextStep:'Review notes and follow up', stage: lead?lead.stage:'new'};
+    }
+    resultBox.innerHTML =
+      '<div class="ai-result-label">✨ AI Summary</div>'+
+      '<div class="ai-summary">'+parsed.summary+'</div>'+
+      (parsed.nextStep?'<div class="ai-next"><div class="ai-next-label">→ Next Step</div><div class="ai-next-text">'+parsed.nextStep+'</div></div>':'')+
+      '<button class="save-ai-btn" onclick="saveAiNote(\''+leadId+'\',\''+encodeURIComponent(parsed.summary)+'\',\''+encodeURIComponent(parsed.nextStep||'')+'\',\''+encodeURIComponent(parsed.stage||'')+'\')">💾 Save Summary to Lead</button>';
+    if(aiBtn) aiBtn.disabled = false;
+  })
+  .catch(function(err){
+    resultBox.innerHTML = '<div style="color:var(--red);font-size:12px;">AI error — check connection. Your notes are saved below.</div>';
+    if(aiBtn) aiBtn.disabled = false;
+  });
+}
+
+function saveAiNote(leadId, summaryEnc, nextStepEnc, stageEnc){
+  var lead = leads.find(function(l){ return l.id===leadId; });
+  if(!lead) return;
+  var summary = decodeURIComponent(summaryEnc);
+  var nextStep = decodeURIComponent(nextStepEnc);
+  var stage = decodeURIComponent(stageEnc);
+  // Save to noteHistory
+  if(!lead.noteHistory) lead.noteHistory = [];
+  lead.noteHistory.push({ ts: Date.now(), summary: summary, nextStep: nextStep, raw: document.getElementById('modal-notes').value });
+  // Update stage if AI suggests a better one
+  if(stage && stage !== lead.stage && ['new','contacted','interested','followup','closed'].includes(stage)){
+    lead.stage = stage;
+  }
+  // Save raw notes too
+  lead.notes = document.getElementById('modal-notes').value;
+  save();
+  renderLeads();
+  var btn = event.target;
+  btn.textContent = '✅ Saved to Lead!';
+  btn.style.background = 'var(--green-dim)';
+  btn.style.color = 'var(--green)';
+  btn.style.borderColor = 'rgba(34,197,94,.3)';
+  setTimeout(function(){
+    btn.textContent = '💾 Save Summary to Lead';
+    btn.style.background = '';
+    btn.style.color = '';
+    btn.style.borderColor = '';
+  }, 2500);
+}
+
+// ─── INIT ────────────────────────────────────────────────
+load();
+loadEvents();
+renderLeads();
+// update cal badge
+var _cnt=events.filter(function(e){var d=new Date(e.date+"T00:00:00");var n=new Date();n.setHours(0,0,0,0);return d>=n;}).length;
+var _el=document.getElementById("cal-event-count");if(_el)_el.textContent=_cnt;
+
+// Refresh time-agos every minute
+setInterval(renderLeads, 60000);
+</script>
+</body>
+</html>
